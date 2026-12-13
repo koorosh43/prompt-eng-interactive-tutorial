@@ -130,15 +130,10 @@ const CONFIG = {
   showPriceBeforeContact: true,
 
   // ---- Zoho CRM connection (see README.md) ----
-  // mode "webhook": Zoho Flow / Zoho CRM webhook URL (recommended)
-  // mode "webtolead": Zoho CRM Web-to-Lead form (copy the hidden tokens from the form's embed code)
-  // mode "off": demo mode, nothing is sent (lead is printed in the browser console)
-  zoho: {
-    mode: "off",
-    webhookUrl: "",
-    webToLead: { url: "https://crm.zoho.com/crm/WebToLeadForm", xnQsjsdp: "", xmIwtLD: "", actionType: "TGVhZHM=", returnURL: "" }
-  },
-  leadSource: "Website – Custom Ring Quiz",
+  // mode "webhook": paste your Zoho Flow webhook URL; the Flow creates/updates the Contact
+  // mode "off": demo mode, nothing is sent (the data is printed in the browser console)
+  zoho: { mode: "off", webhookUrl: "" },
+  contactSource: "Ring Price Quiz", // must match a value of the Contact Source picklist in Zoho
   currency: "USD"
 };
 
@@ -364,19 +359,25 @@ function contactScreen(){
   };
 }
 
+function zohoTime(d=new Date()){ // Zoho datetime format: 2026-12-13T15:04:05-05:00
+  const z=n=>String(Math.abs(n)).padStart(2,"0"), o=-d.getTimezoneOffset();
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}${o>=0?"+":"-"}${z(Math.trunc(o/60))}:${z(o%60)}`;
+}
+
+// Field names match the custom fields in Zoho CRM > Contacts
 function buildLead(){
-  const e=estimate(), est=e.map(x=>`${x.type}: ${money(x.low)}–${money(x.high)}`).join(" | ");
+  const est=estimate().map(x=>`${x.type==="lab"?"Lab-grown":"Natural"}: ${money(x.low)}–${money(x.high)}`).join(" | ");
   const p=new URLSearchParams(location.search);
-  const answers=Q.map(q=>`${q.title.replace(/\?$/,"")}: ${q.id==="notes"?(A.notes||"—"):label(q.id)}`).join("\n");
   return {
-    First_Name:contact.fn, Last_Name:contact.ln||"(not given)", Email:contact.em, Mobile:contact.ph,
-    Lead_Source:CONFIG.leadSource, Preferred_Contact:contact.via,
-    Discount_Opt_In:contact.disc?"Yes":"No", SMS_Consent:contact.sms?"Yes":"No", Email_Opt_Out:contact.disc?"false":"true",
-    Ring_Style:label("style"), Diamond_Shape:label("shape"), Diamond_Type:label("stone"), Carat:label("carat"), Metal:label("metal"),
-    Budget:label("budget"), Timeline:label("timeline"), Ring_Size_Known:label("size"), Notes:A.notes||"",
-    Estimate:est, Page_URL:location.href.split("#")[0],
-    UTM_Source:p.get("utm_source")||"", UTM_Medium:p.get("utm_medium")||"", UTM_Campaign:p.get("utm_campaign")||"",
-    Description:`CUSTOM RING QUIZ\n${answers}\nEstimate: ${est}\nPreferred contact: ${contact.via}\nDiscount opt-in: ${contact.disc?"Yes":"No"}\nSMS consent: ${contact.sms?"Yes":"No"}`
+    First_Name:contact.fn, Last_Name:contact.ln||"(not given)", Email:contact.em, Phone:contact.ph,
+    Contact_Source:CONFIG.contactSource,
+    Quiz_Ring_Style:label("style"), Quiz_Diamond_Shape:label("shape"), Quiz_Diamond_Type:label("stone"),
+    Quiz_Carat:label("carat"), Quiz_Metal:label("metal"), Quiz_Budget:label("budget"), Quiz_Timeline:label("timeline"),
+    Ring_Size_Known:label("size"), Quiz_Notes:A.notes||"", Quiz_Estimate:est,
+    Preferred_Contact:{email:"Email",text:"Text",both:"Both"}[contact.via],
+    Discount_Opt_In:String(!!contact.disc), SMS_Consent:String(!!contact.sms),
+    Quiz_Submitted:zohoTime(), Quiz_Page_URL:location.href.split("#")[0].slice(0,255),
+    UTM_Source:p.get("utm_source")||"", UTM_Medium:p.get("utm_medium")||"", UTM_Campaign:p.get("utm_campaign")||""
   };
 }
 
@@ -384,15 +385,11 @@ async function sendLead(){
   const lead=buildLead(), z=CONFIG.zoho;
   if(z.mode==="webhook"&&z.webhookUrl){
     await fetch(z.webhookUrl,{method:"POST",mode:"no-cors",body:new URLSearchParams(lead)});
-  } else if(z.mode==="webtolead"&&z.webToLead.xnQsjsdp){
-    const w=z.webToLead, f=new URLSearchParams({xnQsjsdp:w.xnQsjsdp,zc_gad:"",xmIwtLD:w.xmIwtLD,actionType:w.actionType,returnURL:w.returnURL||location.href,
-      "First Name":lead.First_Name,"Last Name":lead.Last_Name,"Email":lead.Email,"Mobile":lead.Mobile,"Lead Source":lead.Lead_Source,"Description":lead.Description});
-    await fetch(w.url,{method:"POST",mode:"no-cors",body:f});
   } else {
     console.info("[Ring quiz] Demo mode, lead not sent. Payload:",lead);
     await new Promise(r=>setTimeout(r,700));
   }
-  window.dataLayer&&window.dataLayer.push({event:"ring_quiz_lead",ring_style:lead.Ring_Style,estimate:lead.Estimate});
+  window.dataLayer&&window.dataLayer.push({event:"ring_quiz_lead",ring_style:lead.Quiz_Ring_Style,estimate:lead.Quiz_Estimate});
 }
 
 function thanks(){

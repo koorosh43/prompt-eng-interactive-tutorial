@@ -40,22 +40,32 @@ addEventListener("message",e=>{if(e.data&&e.data.type==="ringQuizHeight")documen
 
 The quiz sends its height to the page so the iframe grows with the content.
 
-## 4. Connect to Zoho CRM
+## 4. Connect to Zoho CRM (Contacts)
 
-Each lead sends these fields: `First_Name, Last_Name, Email, Mobile, Lead_Source, Preferred_Contact, Discount_Opt_In, SMS_Consent, Email_Opt_Out, Ring_Style, Diamond_Shape, Diamond_Type, Carat, Metal, Budget, Timeline, Ring_Size_Known, Notes, Estimate, Page_URL, UTM_Source, UTM_Medium, UTM_Campaign, Description` (Description has the full summary).
+Quiz submissions go into **Contacts**, not Leads. These custom fields were created in Zoho CRM > Contacts:
 
-**Option A (recommended): Zoho Flow webhook → Create Lead**
-1. Zoho Flow → New flow → Trigger: **Webhook** → copy the URL.
-2. Action: **Zoho CRM → Create module entry → Leads**, map the fields above.
-3. Optional actions: send the quote email (Zoho CRM email template), send an SMS, tag "Discount opt-in".
-4. In `CONFIG.zoho` set `mode: "webhook"` and paste `webhookUrl`.
+| Zoho field (API name) | Type | Filled with |
+|---|---|---|
+| `Contact_Source` | picklist | Always **"Ring Price Quiz"**: filter or report on this to see every quiz contact |
+| `Quiz_Ring_Style`, `Quiz_Diamond_Shape`, `Quiz_Diamond_Type`, `Quiz_Carat`, `Quiz_Metal`, `Quiz_Budget`, `Quiz_Timeline`, `Ring_Size_Known` | picklist | The quiz answers (picklist values match the quiz options exactly) |
+| `Preferred_Contact` | picklist | Email / Text / Both |
+| `Discount_Opt_In`, `SMS_Consent` | checkbox | true / false |
+| `Quiz_Estimate` | text | e.g. "Lab-grown: $2,300–$3,100" |
+| `Quiz_Notes` | text area | Their optional notes |
+| `Quiz_Submitted` | date-time | When they submitted |
+| `Quiz_Page_URL`, `UTM_Source`, `UTM_Medium`, `UTM_Campaign` | text | Where they came from (page + ad tracking) |
 
-**Option B: Zoho CRM Web-to-Lead form**
-1. CRM → Setup → Developer Hub → Webforms → Leads → create a form with First Name, Last Name, Email, Mobile, Lead Source, Description.
-2. Open the embed code, copy the hidden `xnQsjsdp` and `xmIwtLD` values into `CONFIG.zoho.webToLead`, set `mode: "webtolead"`.
-   (Only the standard fields + Description are sent in this mode.)
+Standard fields used: `First_Name`, `Last_Name`, `Email`, `Phone`.
 
-While `mode` is `"off"` the quiz runs in demo mode and prints the lead to the browser console.
+**Connect with Zoho Flow:**
+1. Zoho Flow → Create flow → Trigger: **Webhook** → copy the URL.
+2. Action: **Zoho CRM → Create or update module entry → Contacts**, match on Email, and map each webhook field to the Zoho field of the same name.
+3. Optional: send the quote email, add a tag, notify a salesperson.
+4. In `CONFIG.zoho` set `mode: "webhook"` and paste the URL into `webhookUrl`.
+
+Note: the new fields exist in the CRM but are not yet placed on the Contact page layout. Add them in Setup → Modules and Fields → Contacts → Layout (drag them into a "Ring Quiz" section) so your team can see them on each contact.
+
+While `mode` is `"off"` the quiz runs in demo mode and prints the data to the browser console.
 
 ## Notes
 - The SMS consent text is a common template, not legal advice; have it checked for your state/country.
