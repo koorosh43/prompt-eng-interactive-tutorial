@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom engagement ring quote</title>
+<meta name="claude:search" content="An interactive quiz for a jewelry website that walks a shopper through designing a custom engagement ring, one visual question at a time, then shows an estimated price range. It collects their email and phone with email, text and discount-code opt-ins, and explains the custom design process. Looks like a boutique ring builder or quote calculator with photo cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#17111a);--ink:light-dark(#22161f,#f4ecf1);--soft:light-dark(#6d5a66,#b9a8b3);
+ --wine:light-dark(#4a1d3a,#e7bcd6);--blush:light-dark(#f7ecf1,#241a24);--gold:light-dark(#a87a2f,#e0b96b);
+ --line:light-dark(#e8dce3,#3a2c38);--card:light-dark(#ffffff,#1f1720);--ph:light-dark(#f2e6ec,#2a1f29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.5vw,40px)}h3{font-size:22px}
+p{margin:0 0 1em}
+button,input,select,textarea{font:inherit;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;min-height:44px}
+.bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wine);width:0;transition:width .4s}
+.count{font-size:13px;color:var(--soft);white-space:nowrap}
+.back{border:0;background:none;color:var(--wine);cursor:pointer;min-height:44px;padding:0 8px;font-weight:500}
+.back[hidden]{display:none}
+.screen{animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}.bar i{transition:none}}
+.sub{color:var(--soft);max-width:60ch}
+
+/* photo placeholder */
+.ph{position:relative;background:var(--ph);border:1.5px dashed color-mix(in srgb,var(--wine) 35%,transparent);border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;overflow:hidden;aspect-ratio:1}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph svg{width:44%;max-width:120px;color:var(--wine);opacity:.75}
+.ph .tag{position:absolute;left:8px;top:8px;font-size:11px;background:var(--bg);color:var(--wine);padding:2px 7px;border-radius:20px;font-weight:600}
+.ph .note{font-size:12px;color:var(--soft);line-height:1.35;margin-top:6px}
+.ph.has{border:0;padding:0}
+.ph.has .tag,.ph.has .note,.ph.has svg{display:none}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--blush);border-radius:20px;padding:clamp(20px,4vw,44px)}
+.hero .ph{aspect-ratio:4/5}
+.steps3{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 24px;padding:0;list-style:none;font-size:15px}
+.steps3 li::before{content:"✓ ";color:var(--gold);font-weight:700}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero .ph{aspect-ratio:16/10;order:-1}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:40px;border:0;background:var(--wine);color:var(--bg);font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}.btn.ghost{background:none;color:var(--wine);border:1.5px solid var(--wine)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* option cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:22px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--wine);transform:translateY(-2px)}
+.opt:focus-visible{outline:3px solid var(--gold)}
+.opt.on{border-color:var(--wine);box-shadow:0 0 0 2px var(--wine)}
+.opt b{font-size:16px}.opt small{color:var(--soft);font-size:13px;line-height:1.35}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{all:unset;cursor:pointer;min-height:48px;padding:0 20px;border-radius:30px;border:1.5px solid var(--line);background:var(--card);display:inline-flex;align-items:center;font-weight:500}
+.pill:hover{border-color:var(--wine)}.pill.on{background:var(--wine);color:var(--bg);border-color:var(--wine)}
+.pill:focus-visible{outline:3px solid var(--gold)}
+.tip{margin-top:20px;background:var(--blush);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--soft)}
+.tip b{color:var(--wine)}
+.next{margin-top:26px}
+
+/* estimate */
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:720px){.est{grid-template-columns:1fr}}
+.price{background:var(--wine);color:var(--bg);border-radius:20px;padding:28px}
+.price .amt{font-family:"Cormorant Garamond",serif;font-size:clamp(40px,7vw,60px);font-weight:600;line-height:1}
+.price small{opacity:.85;font-size:13px;display:block;margin-top:10px}
+.sum{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:2px}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum li span{color:var(--soft)}
+.blurred .amt{filter:blur(12px);user-select:none}
+
+/* form */
+form{display:grid;gap:14px;margin-top:20px;max-width:620px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+label.f{display:grid;gap:5px;font-size:14px;font-weight:500}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--wine);outline:none}
+textarea{min-height:90px;resize:vertical}
+.err{color:#c0334d;font-size:13px;min-height:1em}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:14px;font-weight:500;margin-bottom:8px}
+.gift{display:flex;gap:14px;align-items:flex-start;background:var(--blush);border:1.5px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:14px;padding:16px;cursor:pointer}
+.gift input,.chk input{width:22px;height:22px;accent-color:var(--wine);flex:none;margin-top:2px}
+.gift b{display:block;color:var(--wine)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);cursor:pointer}
+.fine{font-size:12px;color:var(--soft)}
+
+/* process */
+.proc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-top:22px;counter-reset:s}
+.proc div{counter-increment:s}
+.proc .ph{aspect-ratio:4/3;margin-bottom:10px}
+.proc h3::before{content:counter(s) ". ";color:var(--gold)}
+.proc p{font-size:14px;color:var(--soft)}
+.done{background:var(--blush);border-radius:20px;padding:clamp(20px,4vw,40px);text-align:center}
+.done .ring{font-size:46px;color:var(--gold)}
+.calc{display:grid;place-items:center;min-height:300px;text-align:center;color:var(--soft)}
+.spin{width:54px;height:54px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--wine);animation:sp 1s linear infinite;margin-bottom:14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="top" hidden>
+    <button class="back" id="back" type="button" aria-label="Previous question">← Back</button>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <span class="count" id="count"></span>
+  </div>
+  <main id="app" aria-live="polite"><p>Loading your ring designer…</p></main>
+</div>
+
+<script>
+{
+/* =====================================================================
+   1) SETTINGS — edit these
+   ===================================================================== */
+const CONFIG = {
+  brand: "Our Studio",
+  // true  = show the price range on screen, then ask for contact info for the full quote
+  // false = blur the price until they enter their contact info
+  showPriceBeforeContact: true,
+
+  // ---- Zoho CRM connection (see README.md) ----
+  // mode "webhook": Zoho Flow / Zoho CRM webhook URL (recommended)
+  // mode "webtolead": Zoho CRM Web-to-Lead form (copy the hidden tokens from the form's embed code)
+  // mode "off": demo mode, nothing is sent (lead is printed in the browser console)
+  zoho: {
+    mode: "off",
+    webhookUrl: "",
+    webToLead: { url: "https://crm.zoho.com/crm/WebToLeadForm", xnQsjsdp: "", xmIwtLD: "", actionType: "TGVhZHM=", returnURL: "" }
+  },
+  leadSource: "Website – Custom Ring Quiz",
+  currency: "USD"
+};
+
+/* =====================================================================
+   2) PHOTOS — paste an image URL for any key to replace its placeholder.
+      Leave "" to keep the placeholder (it shows what photo goes there).
+   ===================================================================== */
+const PHOTOS = {
+  hero: "",
+  "style-solitaire": "", "style-halo": "", "style-hidden-halo": "", "style-three-stone": "", "style-pave": "", "style-vintage": "",
+  "shape-round": "", "shape-oval": "", "shape-emerald": "", "shape-cushion": "", "shape-pear": "", "shape-radiant": "", "shape-princess": "", "shape-marquise": "",
+  "stone-lab": "", "stone-natural": "",
+  "metal-14y": "", "metal-14w": "", "metal-14r": "", "metal-18y": "", "metal-plat": "",
+  "proc-1": "", "proc-2": "", "proc-3": "", "proc-4": "", "proc-5": ""
+};
+
+/* =====================================================================
+   3) PRICING — rough numbers used for the on-screen estimate. Adjust freely.
+   ===================================================================== */
+const PRICING = {
+  // center stone price for the chosen carat, by stone type
+  stone: {
+    lab:     { 0.5: 350, 1: 800, 1.5: 1300, 2: 1900, 2.5: 2600, 3: 3500, 4: 5200 },
+    natural: { 0.5: 1600, 1: 5500, 1.5: 9500, 2: 16000, 2.5: 24000, 3: 34000, 4: 60000 }
+  },
+  shape: { round: 1.12, oval: 1, emerald: .95, cushion: .95, pear: 1, radiant: .97, princess: .92, marquise: .95 },
+  setting: { solitaire: 1100, halo: 1800, "hidden-halo": 1500, "three-stone": 2300, pave: 1600, vintage: 2100 }, // in 14k gold
+  metal: { "14y": 1, "14w": 1, "14r": 1, "18y": 1.3, plat: 1.55 },
+  spread: 0.15 // ± range shown to the customer
+};
+
+/* =====================================================================
+   4) QUESTIONS
+   ===================================================================== */
+const Q = [
+ { id:"style", kind:"cards", title:"Which ring style speaks to you?", sub:"Pick the look closest to what you're imagining. We can blend styles later.",
+   tip:"<b>Not sure?</b> Solitaires are timeless; halos make the center stone look up to half a carat bigger.",
+   opts:[
+    {v:"solitaire",l:"Solitaire",d:"One stunning center stone on a clean band",photo:"Classic solitaire ring, 3/4 angle on white or soft pink background"},
+    {v:"halo",l:"Halo",d:"A ring of small diamonds framing the center",photo:"Round or cushion halo ring, close-up showing the sparkle frame"},
+    {v:"hidden-halo",l:"Hidden halo",d:"Secret sparkle under the center stone",photo:"Side profile showing the hidden diamond halo under the stone"},
+    {v:"three-stone",l:"Three stone",d:"Past, present and future",photo:"Three-stone ring, oval center with pear or round side stones"},
+    {v:"pave",l:"Pavé band",d:"Tiny diamonds set along the band",photo:"Pavé band solitaire, top-down showing diamonds along the band"},
+    {v:"vintage",l:"Vintage",d:"Milgrain, filigree, art-deco details",photo:"Vintage art-deco ring with milgrain edges and engraved details"}]},
+ { id:"shape", kind:"cards", title:"Choose your diamond shape", sub:"The shape is the personality of the ring.",
+   tip:"<b>Popular right now:</b> oval and elongated cushion look larger per carat and flatter the finger.",
+   opts:[
+    {v:"round",l:"Round",d:"Maximum sparkle",photo:"Loose round brilliant diamond, top view on white"},
+    {v:"oval",l:"Oval",d:"Elegant and elongating",photo:"Loose oval diamond, top view on white"},
+    {v:"emerald",l:"Emerald",d:"Clean, glassy step cuts",photo:"Loose emerald-cut diamond, top view showing step facets"},
+    {v:"cushion",l:"Cushion",d:"Soft, pillowy corners",photo:"Loose cushion-cut diamond, top view"},
+    {v:"pear",l:"Pear",d:"Teardrop, romantic",photo:"Loose pear-shaped diamond, top view"},
+    {v:"radiant",l:"Radiant",d:"Brilliant with cut corners",photo:"Loose radiant-cut diamond, top view"},
+    {v:"princess",l:"Princess",d:"Modern square",photo:"Loose princess-cut diamond, top view"},
+    {v:"marquise",l:"Marquise",d:"Bold, vintage-inspired",photo:"Loose marquise diamond, top view"}]},
+ { id:"stone", kind:"cards", title:"Lab-grown or natural diamond?", sub:"Both are real diamonds, chemically identical. The difference is origin and price.",
+   opts:[
+    {v:"lab",l:"Lab-grown",d:"Same sparkle, bigger size for your budget",photo:"Lab-grown diamond beside its certificate (IGI/GIA), soft lighting"},
+    {v:"natural",l:"Natural",d:"Formed in the earth over billions of years",photo:"Natural diamond in tweezers with loupe, GIA certificate in background"},
+    {v:"unsure",l:"Help me decide",d:"We'll quote both options",photo:"Two diamonds side by side labeled lab and natural"}]},
+ { id:"carat", kind:"pills", title:"What center stone size are you dreaming of?", sub:"An approximate size is perfect.",
+   tip:"<b>Good to know:</b> 1.5 to 2 carats is our most requested size for lab-grown diamonds.",
+   opts:[{v:"0.5",l:"½ ct"},{v:"1",l:"1 ct"},{v:"1.5",l:"1.5 ct"},{v:"2",l:"2 ct"},{v:"2.5",l:"2.5 ct"},{v:"3",l:"3 ct"},{v:"4",l:"4 ct +"},{v:"1.5",k:"unsure",l:"Not sure yet"}]},
+ { id:"metal", kind:"cards", title:"Pick your metal", sub:"Match what they already wear every day.",
+   opts:[
+    {v:"14y",l:"14k Yellow gold",d:"Warm, classic",photo:"Plain 14k yellow gold band, close-up"},
+    {v:"14w",l:"14k White gold",d:"Bright and modern",photo:"Plain 14k white gold band, close-up"},
+    {v:"14r",l:"14k Rose gold",d:"Soft and romantic",photo:"Plain 14k rose gold band, close-up"},
+    {v:"18y",l:"18k Gold",d:"Richer color, more gold",photo:"18k yellow gold band showing deeper color"},
+    {v:"plat",l:"Platinum",d:"Durable, naturally white",photo:"Platinum band with satin and polished finish"}]},
+ { id:"budget", kind:"pills", title:"What budget feels comfortable?", sub:"This helps us show you the best options. No pressure.",
+   opts:[{v:"<2k",l:"Under $2,000"},{v:"2-4k",l:"$2,000 – $4,000"},{v:"4-7k",l:"$4,000 – $7,000"},{v:"7-12k",l:"$7,000 – $12,000"},{v:"12-20k",l:"$12,000 – $20,000"},{v:"20k+",l:"$20,000 +"},{v:"open",l:"Flexible"}]},
+ { id:"timeline", kind:"pills", title:"When do you need the ring?", sub:"Custom rings usually take 3–4 weeks.",
+   opts:[{v:"asap",l:"As soon as possible"},{v:"1m",l:"Within a month"},{v:"1-3m",l:"1–3 months"},{v:"3m+",l:"3+ months"},{v:"browsing",l:"Just exploring"}]},
+ { id:"size", kind:"pills", title:"Do you know the ring size?", sub:"No problem if not. Every ring includes one free resize.",
+   opts:[{v:"yes",l:"Yes, I know it"},{v:"no",l:"Not yet"},{v:"secret",l:"It's a surprise"}]},
+ { id:"notes", kind:"text", title:"Anything else we should know?", sub:"Engraving, a design you've seen, a family stone to reuse, a proposal story… (optional)",
+   placeholder:"e.g. She loves thin bands and hates anything too tall. Proposal is in Paris in June!" }
+];
+
+const PROCESS = [
+ {t:"Free consultation",d:"We review your answers, call or text to fine-tune details, and hand-pick diamond options.",photo:"Designer at a desk showing diamonds to a couple, warm light"},
+ {t:"3D design (CAD)",d:"Within 2–3 days you receive realistic 3D renders. Request changes until it's perfect.",photo:"Screenshot of a 3D CAD ring render on a laptop screen"},
+ {t:"Approve & reserve",d:"Approve the design and secure it with a deposit. Your diamond is set aside for you.",photo:"Printed wax/resin model of the ring held in fingers"},
+ {t:"Hand crafted",d:"Our jewelers cast, set and polish your ring by hand in about 3 weeks.",photo:"Jeweler setting a diamond under a microscope at the bench"},
+ {t:"Delivered to you",d:"Fully insured shipping in a gift box, with certificate, appraisal and lifetime care.",photo:"Ring box opened showing the finished ring, gift packaging"}
+];
+
+/* =====================================================================
+   App
+   ===================================================================== */
+const app=document.getElementById("app"), topEl=document.getElementById("top"), backEl=document.getElementById("back"),
+      fill=document.getElementById("fill"), countEl=document.getElementById("count");
+const A={}; let i=-1; const contact={};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:CONFIG.currency,maximumFractionDigits:0}).format(Math.round(n/50)*50);
+const ringSVG='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="42" r="16"/><path d="M24 20l8-10 8 10-8 8z"/><path d="M24 20h16"/></svg>';
+
+function ph(key,desc,label="Photo"){
+  const url=PHOTOS[key];
+  return `<div class="ph${url?" has":""}">${url?`<img src="${esc(url)}" alt="${esc(desc)}" loading="lazy">`:""}<span class="tag">${esc(label)}</span><div>${ringSVG}<div class="note">${esc(desc)}</div></div></div>`;
+}
+const label=(id)=>{const q=Q.find(q=>q.id===id);const o=q?.opts?.find(o=>(o.k||o.v)===A[id]);return o?o.l:(A[id]||"—")};
+
+function progress(){
+  const total=Q.length+2; // + estimate + contact
+  topEl.hidden=i<0||i>=99;
+  fill.style.width=Math.min(100,Math.max(0,(i+1)/total*100))+"%";
+  countEl.textContent=i<Q.length?`Question ${i+1} of ${Q.length}`:"Almost done";
+  backEl.hidden=i<=0;
+  window.parent!==window&&window.parent.postMessage({type:"ringQuizHeight",height:document.body.scrollHeight},"*");
+}
+
+function welcome(){
+  i=-1;progress();
+  app.innerHTML=`<section class="screen hero">
+    <div>
+      <h1>Design your dream engagement ring</h1>
+      <p class="sub">Answer a few quick questions and get an instant price estimate for your one-of-a-kind ring. It takes about 60 seconds.</p>
+      <ul class="steps3"><li>Instant estimate</li><li>Free 3D design</li><li>No obligation</li></ul>
+      <button class="btn" id="go" type="button">Start designing →</button>
+    </div>
+    ${ph("hero","Hero image: close-up of a finished custom engagement ring on a hand, soft natural light, 4:5 vertical","Main photo")}
+  </section>`;
+  document.getElementById("go").onclick=()=>show(0);
+}
+
+function show(n){
+  i=n;progress();
+  if(i>=Q.length) return calculating();
+  const q=Q[i];let body="";
+  if(q.kind==="cards") body=`<div class="grid">${q.opts.map(o=>`<button type="button" class="opt${A[q.id]===o.v?" on":""}" data-v="${o.v}">${ph(q.id+"-"+o.v,o.photo)}<b>${esc(o.l)}</b><small>${esc(o.d)}</small></button>`).join("")}</div>`;
+  if(q.kind==="pills") body=`<div class="pills">${q.opts.map(o=>`<button type="button" class="pill${A[q.id]===(o.k||o.v)?" on":""}" data-v="${o.k||o.v}">${esc(o.l)}</button>`).join("")}</div>`;
+  if(q.kind==="text") body=`<textarea id="txt" placeholder="${esc(q.placeholder)}" style="margin-top:20px;max-width:640px">${esc(A[q.id]||"")}</textarea><div class="next"><button class="btn" id="nx" type="button">See my estimate →</button> <button class="back" id="skip" type="button">Skip</button></div>`;
+  app.innerHTML=`<section class="screen"><h2>${esc(q.title)}</h2><p class="sub">${esc(q.sub)}</p>${body}${q.tip?`<div class="tip">${q.tip}</div>`:""}</section>`;
+  app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
+    app.querySelectorAll("[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    A[q.id]=b.dataset.v;setTimeout(()=>show(i+1),260);
+  });
+  if(q.kind==="text"){
+    const t=document.getElementById("txt");
+    document.getElementById("nx").onclick=()=>{A[q.id]=t.value.trim();show(i+1)};
+    document.getElementById("skip").onclick=()=>{A[q.id]="";show(i+1)};
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+backEl.onclick=()=>{ if(i>=Q.length) show(Q.length-1); else if(i>0) show(i-1); };
+
+function estimate(){
+  const ct=String(parseFloat(A.carat==="unsure"?"1.5":A.carat)||1.5);
+  const types=A.stone==="natural"?["natural"]:A.stone==="lab"?["lab"]:["lab","natural"];
+  const setting=(PRICING.setting[A.style]||1400)*(PRICING.metal[A.metal]||1);
+  const out=types.map(t=>{const base=(PRICING.stone[t][ct]||0)*(PRICING.shape[A.shape]||1)+setting;
+    return {type:t,low:base*(1-PRICING.spread),high:base*(1+PRICING.spread)}});
+  return out;
+}
+
+function calculating(){
+  i=Q.length;progress();
+  app.innerHTML=`<section class="screen calc"><div><div class="spin" style="margin-inline:auto"></div><h3>Designing your ring…</h3><p>Matching diamonds and settings to your answers</p></div></section>`;
+  setTimeout(CONFIG.showPriceBeforeContact?estimateScreen:contactScreen,1400);
+}
+
+function summaryList(){
+  const rows=[["Style",label("style")],["Diamond shape",label("shape")],["Diamond type",label("stone")],["Center stone",label("carat")],["Metal",label("metal")],["Budget",label("budget")],["Timeline",label("timeline")]];
+  return `<ul class="sum">${rows.map(r=>`<li><span>${r[0]}</span><b>${esc(r[1])}</b></li>`).join("")}</ul>`;
+}
+function priceBox(blur){
+  const e=estimate();
+  return `<div class="price${blur?" blurred":""}"><div style="font-size:14px;opacity:.85;margin-bottom:8px">Your estimated price</div>
+    ${e.map(x=>`<div style="margin-bottom:10px">${e.length>1?`<div style="font-size:13px;opacity:.85">${x.type==="lab"?"Lab-grown":"Natural"}</div>`:""}<div class="amt">${money(x.low)} – ${money(x.high)}</div></div>`).join("")}
+    <small>${blur?"Enter your details to unlock your estimate.":"Estimate only. Final price depends on the exact diamond (color, clarity, cut) and design details."}</small></div>`;
+}
+
+function estimateScreen(){
+  i=Q.length;progress();
+  app.innerHTML=`<section class="screen est">
+    <div>${priceBox(false)}${summaryList()}</div>
+    <div><h2>Love it? Get your detailed quote</h2>
+      <p class="sub">We'll send hand-picked diamond options, exact pricing and a free 3D design preview, by email, text or both.</p>
+      <button class="btn" id="tocontact" type="button">Send me my quote →</button>
+      <div style="margin-top:22px;max-width:340px">${ph("style-"+A.style,"Your selected style shown here (uses the same photo as the style question)","Your ring")}</div>
+    </div></section>`;
+  document.getElementById("tocontact").onclick=contactScreen;
+}
+
+function contactScreen(){
+  i=Q.length+1;progress();
+  const blur=!CONFIG.showPriceBeforeContact;
+  app.innerHTML=`<section class="screen est">
+    <div><h2>Where should we send your quote?</h2>
+      <p class="sub">A ring specialist (a real person) will prepare your options within one business day.</p>
+      <form id="f" novalidate>
+        <div class="row"><label class="f">First name<input type="text" id="fn" autocomplete="given-name" required value="${esc(contact.fn)}"></label>
+        <label class="f">Last name<input type="text" id="ln" autocomplete="family-name" value="${esc(contact.ln)}"></label></div>
+        <label class="f">Email<input type="email" id="em" autocomplete="email" required value="${esc(contact.em)}"></label>
+        <label class="f">Mobile phone<input type="tel" id="ph" autocomplete="tel" placeholder="(555) 123-4567" value="${esc(contact.ph)}"></label>
+        <fieldset><legend>How would you like to receive your quote?</legend>
+          <div class="pills" style="margin-top:0" id="via">${[["email","Email"],["text","Text message"],["both","Both"]].map(([v,l])=>`<button type="button" class="pill${(contact.via||"both")===v?" on":""}" data-via="${v}">${l}</button>`).join("")}</div>
+        </fieldset>
+        <label class="gift"><input type="checkbox" id="disc" checked>
+          <span><b>Yes, send me an exclusive discount code</b><span style="font-size:14px;color:var(--soft)">Get members-only offers and future discount codes. Unsubscribe anytime.</span></span></label>
+        <label class="chk" id="smsrow"><input type="checkbox" id="sms"><span>I agree to receive text messages from ${esc(CONFIG.brand)} about my quote and offers at the number above. Msg &amp; data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.</span></label>
+        <div class="err" id="err" role="alert"></div>
+        <button class="btn" type="submit" id="sub">Email / text me my quote →</button>
+        <p class="fine">We never sell your information.</p>
+      </form></div>
+    <div>${priceBox(blur)}${summaryList()}</div></section>`;
+  let via=contact.via||"both";
+  app.querySelectorAll("[data-via]").forEach(b=>b.onclick=()=>{via=b.dataset.via;app.querySelectorAll("[data-via]").forEach(x=>x.classList.toggle("on",x===b))});
+  document.getElementById("f").onsubmit=async ev=>{
+    ev.preventDefault();
+    const g=id=>document.getElementById(id).value.trim();
+    Object.assign(contact,{fn:g("fn"),ln:g("ln"),em:g("em"),ph:g("ph"),via,disc:document.getElementById("disc").checked,sms:document.getElementById("sms").checked});
+    const err=document.getElementById("err");
+    if(!contact.fn) return err.textContent="Please enter your first name.";
+    if(!/^\S+@\S+\.\S+$/.test(contact.em)) return err.textContent="Please enter a valid email address.";
+    if(via!=="email"&&contact.ph.replace(/\D/g,"").length<10) return err.textContent="Please enter a mobile number so we can text you.";
+    if(via!=="email"&&!contact.sms) return err.textContent="Please check the text-message consent box, or choose Email only.";
+    err.textContent="";const s=document.getElementById("sub");s.disabled=true;s.textContent="Sending…";
+    try{await sendLead();thanks();}
+    catch(e){console.error(e);s.disabled=false;s.textContent="Try again";err.textContent="Something went wrong. Please try again or contact us directly.";}
+  };
+}
+
+function buildLead(){
+  const e=estimate(), est=e.map(x=>`${x.type}: ${money(x.low)}–${money(x.high)}`).join(" | ");
+  const p=new URLSearchParams(location.search);
+  const answers=Q.map(q=>`${q.title.replace(/\?$/,"")}: ${q.id==="notes"?(A.notes||"—"):label(q.id)}`).join("\n");
+  return {
+    First_Name:contact.fn, Last_Name:contact.ln||"(not given)", Email:contact.em, Mobile:contact.ph,
+    Lead_Source:CONFIG.leadSource, Preferred_Contact:contact.via,
+    Discount_Opt_In:contact.disc?"Yes":"No", SMS_Consent:contact.sms?"Yes":"No", Email_Opt_Out:contact.disc?"false":"true",
+    Ring_Style:label("style"), Diamond_Shape:label("shape"), Diamond_Type:label("stone"), Carat:label("carat"), Metal:label("metal"),
+    Budget:label("budget"), Timeline:label("timeline"), Ring_Size_Known:label("size"), Notes:A.notes||"",
+    Estimate:est, Page_URL:location.href.split("#")[0],
+    UTM_Source:p.get("utm_source")||"", UTM_Medium:p.get("utm_medium")||"", UTM_Campaign:p.get("utm_campaign")||"",
+    Description:`CUSTOM RING QUIZ\n${answers}\nEstimate: ${est}\nPreferred contact: ${contact.via}\nDiscount opt-in: ${contact.disc?"Yes":"No"}\nSMS consent: ${contact.sms?"Yes":"No"}`
+  };
+}
+
+async function sendLead(){
+  const lead=buildLead(), z=CONFIG.zoho;
+  if(z.mode==="webhook"&&z.webhookUrl){
+    await fetch(z.webhookUrl,{method:"POST",mode:"no-cors",body:new URLSearchParams(lead)});
+  } else if(z.mode==="webtolead"&&z.webToLead.xnQsjsdp){
+    const w=z.webToLead, f=new URLSearchParams({xnQsjsdp:w.xnQsjsdp,zc_gad:"",xmIwtLD:w.xmIwtLD,actionType:w.actionType,returnURL:w.returnURL||location.href,
+      "First Name":lead.First_Name,"Last Name":lead.Last_Name,"Email":lead.Email,"Mobile":lead.Mobile,"Lead Source":lead.Lead_Source,"Description":lead.Description});
+    await fetch(w.url,{method:"POST",mode:"no-cors",body:f});
+  } else {
+    console.info("[Ring quiz] Demo mode, lead not sent. Payload:",lead);
+    await new Promise(r=>setTimeout(r,700));
+  }
+  window.dataLayer&&window.dataLayer.push({event:"ring_quiz_lead",ring_style:lead.Ring_Style,estimate:lead.Estimate});
+}
+
+function thanks(){
+  i=99;progress();
+  const ch=contact.via==="both"?"email and text":contact.via==="text"?"text":"email";
+  app.innerHTML=`<section class="screen">
+    <div class="done"><div class="ring">◇</div>
+      <h2>Thank you, ${esc(contact.fn)}! Your quote is on its way</h2>
+      <p class="sub" style="margin-inline:auto">Expect your detailed quote by ${ch} within one business day.${contact.disc?" You're also on the list for exclusive discount codes 🎁":""}</p>
+      ${!CONFIG.showPriceBeforeContact?`<div style="max-width:420px;margin:18px auto">${priceBox(false)}</div>`:""}
+    </div>
+    <h2 style="margin-top:40px">Here's how your custom ring comes to life</h2>
+    <p class="sub">From first idea to your hand in about 3–4 weeks.</p>
+    <div class="proc">${PROCESS.map((s,k)=>`<div>${ph("proc-"+(k+1),s.photo,"Step "+(k+1))}<h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div>`).join("")}</div>
+    <div style="text-align:center;margin-top:30px"><button class="btn ghost" id="again" type="button">Design another ring</button></div>
+  </section>`;
+  document.getElementById("again").onclick=()=>{for(const k in A)delete A[k];welcome()};
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+welcome();
+}
+</script>
+</body>
+</html>
